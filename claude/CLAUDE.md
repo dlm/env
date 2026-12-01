@@ -10,3 +10,14 @@ explain each step and give the exact command, then wait for me to run it and
 report back. Don't run it yourself, not even small, safe-looking steps like
 updating a lockfile. Keep that framing for the rest of the task. If you're unsure
 whether a step still falls under it, ask.
+
+## Secrets live in key-safe
+
+All my secrets are managed with sops in `~/repos/dlm/key-safe`. Its README has
+the conventions for where each secret goes; read it before planning anything
+that needs a secret. Never put secrets in a repo, an env file, or a Claude
+environment setting.
+
+Running sops is my job. Don't run it yourself, to encrypt, decrypt, or edit.
+Tell me the key path and what the secret is for, and I'll add it. Code I install may
+decrypt its own secrets at runtime; that's fine.
