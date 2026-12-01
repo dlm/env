@@ -12,6 +12,7 @@ def main [] {
     print "  cheat <command>    - Get command cheatsheet"
     print "  define <word>      - Get word definition"
     print "  ip                 - Get your public IP address"
+    print "  conv <value> <unit> - Convert metric <-> imperial (e.g. 5 km, 20 C)"
     print ""
     print "Tip: Use '?' as a shortcut for 'ask claude'"
 }
@@ -167,4 +168,43 @@ def "main ip" [] {
     print ""
     print $"(ansi yellow_bold)ISP(ansi reset)"
     print $"  ($info.org)"
+}
+
+# Metric -> imperial conversions; f converts 1 <key> to <to>
+# Reverse (imperial -> metric) is looked up by <to>, so each <to> must be unique
+const CONV = {
+    km:  {to: mi,   f: 0.621371}
+    m:   {to: ft,   f: 3.28084}
+    cm:  {to: in,   f: 0.393701}
+    kg:  {to: lb,   f: 2.20462}
+    g:   {to: oz,   f: 0.035274}
+    l:   {to: gal,  f: 0.264172}
+    ml:  {to: floz, f: 0.033814}
+    kmh: {to: mph,  f: 0.621371}
+}
+
+# Convert metric <-> imperial
+def "main conv" [
+    value: number  # Amount to convert
+    unit: string   # Unit to convert from (e.g. km, mi, kg, C, F)
+] {
+    let u = ($unit | str downcase)
+
+    # Temperature is an offset scale, so it gets a formula instead of a factor
+    if $u == "c" { return $"($value * 9 / 5 + 32 | math round -p 1) °F" }
+    if $u == "f" { return $"(($value - 32) * 5 / 9 | math round -p 1) °C" }
+
+    let fwd = ($CONV | get -o $u)
+    if $fwd != null {
+        return $"($value * $fwd.f | math round -p 2) ($fwd.to)"
+    }
+
+    # Imperial -> metric: find the entry whose target matches
+    let rev = ($CONV | transpose from spec | where spec.to == $u | get -o 0)
+    if $rev != null {
+        return $"($value / $rev.spec.f | math round -p 2) ($rev.from)"
+    }
+
+    let known = ($CONV | items {|k, v| $"($k)/($v.to)" } | append "c/f" | str join ', ')
+    error make {msg: $"Unknown unit '($unit)'. Known: ($known)"}
 }
