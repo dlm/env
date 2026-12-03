@@ -21,3 +21,13 @@ environment setting.
 Running sops is my job. Don't run it yourself, to encrypt, decrypt, or edit.
 Tell me the key path and what the secret is for, and I'll add it. Code I install may
 decrypt its own secrets at runtime; that's fine.
+
+## Personal wiki
+
+A private wiki at `~/repos/dlm/wiki` holds knowledge with no repo of its own
+that builds up over time: people, organizations, conversations, career stories,
+and research that spans projects. Its `README.md` has the rules.
+
+When something we discuss looks worth keeping there, suggest it ("Want me to
+add this to Jane's page?") rather than filing it on your own. File with
+`/dlm:wiki`.

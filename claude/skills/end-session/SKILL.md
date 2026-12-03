@@ -42,13 +42,20 @@ session open in the same repo, and its changes aren't yours to commit.
 - Are any memory notes now stale, duplicated by a `CLAUDE.md`, or tracker
   content that belongs in the tracker? Propose removing them.
 
-## 4. Status update
+## 4. Wiki
+
+- Did the session turn up anything that belongs in the wiki (see the global
+  `CLAUDE.md`), or a wiki suggestion the user never answered? Propose filing
+  it with `/dlm:wiki`.
+- Are any memory notes really wiki content? Propose moving them.
+
+## 5. Status update
 
 For each project the session moved forward, draft a project update: health,
 what's done, what's next, and open questions. Keep it short and use card IDs.
 Show the drafts and post only after the user approves.
 
-## 5. Report
+## 6. Report
 
 One short list: what was already captured, what you changed, and anything you
 left for the user to decide.
