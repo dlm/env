@@ -163,6 +163,7 @@ binds {
     Mod+Ctrl+Return hotkey-overlay-title="Open Float Term" { spawn "launch" "terminal" "--title" "auto-float-terminal"; }
     Mod+Shift+Return hotkey-overlay-title="Open Term (stacked below)" { spawn "niri-stack-spawn" "--height" "25%" "launch" "terminal"; }
     Mod+Space hotkey-overlay-title="Run Application" { spawn "fuzzel"; }
+    Mod+Shift+Space hotkey-overlay-title="Niri Action" { spawn "niri-actions"; }
     Super+Alt+L hotkey-overlay-title="Lock the Screen: swaylock" { spawn "swaylock"; }
 
     // shared with i3 (env/bin/scripts), so both sessions get the same

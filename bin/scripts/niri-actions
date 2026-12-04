@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Command palette for niri: fuzzy-pick any `niri msg action` by name or
+# description and run it, so rarely used actions don't each need a bind.
+#
+# Actions whose usage line has a required <ARG> get a second fuzzel prompt
+# for it, showing the usage line as a hint.
+set -euo pipefail
+
+# `niri msg action --help` lists each action on a "  name" line followed by an
+# indented description line; join them into "name    description".
+choice=$(niri msg action --help |
+    awk '/^Actions:/ { a = 1; next }
+         /^Options:/ { a = 0 }
+         a && /^  [a-z]/ { name = $1; getline; sub(/^ +/, ""); printf "%-40s %s\n", name, $0 }' |
+    grep -v '^help ' |
+    fuzzel --dmenu --prompt 'niri> ' --width 100) || exit 0
+
+action=${choice%% *}
+[[ -n "$action" ]] || exit 0
+
+usage=$(niri msg action "$action" --help | grep -m1 '^Usage:')
+
+args=()
+if [[ "$usage" == *"<"* ]]; then
+    input=$(fuzzel --dmenu --prompt-only "$action> " --mesg "$usage" --width 100) || exit 0
+    read -ra args <<<"$input"
+    # Actions like spawn take a trailing command; `--` keeps its flags from
+    # being parsed as niri's.
+    if [[ "$usage" == *"-- <"* ]]; then
+        args=(-- "${args[@]}")
+    fi
+fi
+
+if ! out=$(niri msg action "$action" "${args[@]}" 2>&1); then
+    notify-send "niri-actions: $action failed" "$out"
+fi
