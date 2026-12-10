@@ -7,7 +7,7 @@ def main [] {
     print "Usage: ask <subcommand> [args...]"
     print ""
     print "Available subcommands:"
-    print "  claude [question]  - Ask Claude AI (use -c to continue conversation)"
+    print "  claude [question]  - Ask Claude AI in ~/tmp/claude (no args: new session, -c: continue)"
     print "  weather [location] - Get weather forecast"
     print "  cheat <command>    - Get command cheatsheet"
     print "  define <word>      - Get word definition"
@@ -25,11 +25,13 @@ def "main claude" [
     let prompt = ($question | str join ' ')
     let has_prompt = ($prompt | is-not-empty)
 
-    # Show usage if no args and no continue flag
+    # Run every session from the scratch dir so it stays out of ~ and the
+    # current repo, and so -c finds the same history from anywhere
+    cd ~/tmp/claude
+
+    # No args and no continue flag: start a fresh interactive session
     if (not $has_prompt) and (not $continue) {
-        print "Usage: ? your question here"
-        print "       ? -c (continue last conversation)"
-        print "       ? -c your question (ask then continue)"
+        claude
         return
     }
 
