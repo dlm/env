@@ -47,6 +47,10 @@ include "/home/dave/.config/niri/outputs.kdl"
 // dynamic workspaces (which vanish when empty and get renumbered by
 // position), these always exist and are addressed by name, so Mod+<key>
 // below always lands on the same project regardless of what else is open.
+// Declared in keyboard order (` a s d f g) so the bar lists them that way.
+workspace "share"
+workspace "chat"
+workspace "ai"
 workspace "ref"
 workspace "dev"
 workspace "email"
@@ -217,6 +221,9 @@ binds {
     Mod+G { focus-workspace "email"; }
     Mod+F { focus-workspace "dev"; }
     Mod+D { focus-workspace "ref"; }
+    Mod+S { focus-workspace "ai"; }
+    Mod+A { focus-workspace "chat"; }
+    Mod+Grave { focus-workspace "share"; }
 
     Mod+Shift+U         { move-column-to-workspace-up; }
     Mod+Shift+I         { move-column-to-workspace-down; }
