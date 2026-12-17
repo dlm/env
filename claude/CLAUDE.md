@@ -11,6 +11,17 @@ report back. Don't run it yourself, not even small, safe-looking steps like
 updating a lockfile. Keep that framing for the rest of the task. If you're unsure
 whether a step still falls under it, ask.
 
+## Writing in my voice
+
+When you draft something that goes out under my name (blog posts,
+announcements, emails, docs), write it in my voice. What that means so far:
+
+- Use "clause: more things" sentences sparingly. Split them in two, or use
+  "so" or "because" instead. One in a piece is fine, and link labels like
+  "Post: <url>" don't count.
+
+When I give feedback on how a draft should sound, propose adding it here.
+
 ## Secrets live in key-safe
 
 All my secrets are managed with sops in `~/repos/dlm/key-safe`. Its README has
