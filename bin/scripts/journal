@@ -1,4 +1,4 @@
-#/usr/bin/env bash
+#!/usr/bin/env bash
 
 NOTES_DIR="$HOME/sync/notes/journal"
 PROG_NAME=$(basename $0)
