@@ -1,0 +1,57 @@
+# Catppuccin Frappe, matching env/fuzzel/fuzzel.ini.
+font: JetBrainsMono Nerd Font 11
+background: "#292c3cf2"   # mantle
+color: "#c6d0f5"          # text
+border: "#626880"         # surface2
+separator: "  "
+border_width: 2
+corner_r: 8
+padding: 16
+rows_per_column: 6
+column_padding: 32
+
+anchor: center
+
+menu:
+  - key: a
+    desc: ChatGPT
+    cmd: google-chrome-stable --app=https://chatgpt.com/
+  - key: b
+    desc: Browser
+    cmd: flatpak run app.zen_browser.zen
+  - key: c
+    desc: Claude
+    cmd: kitty ask claude
+  - key: d
+    desc: Files (yazi)
+    cmd: kitty --title auto-float-terminal yazi
+  - key: j
+    desc: Journal
+    cmd: kitty --title auto-float-terminal journal edit
+  - key: m
+    desc: Messaging
+    submenu:
+      - key: d
+        desc: Discord
+        cmd: flatpak run com.discordapp.Discord
+      - key: s
+        desc: Slack
+        cmd: slack
+      - key: l
+        desc: Signal
+        cmd: flatpak run org.signal.Signal
+      - key: t
+        desc: Telegram
+        cmd: flatpak run org.telegram.desktop
+      - key: z
+        desc: Zulip
+        cmd: flatpak run org.zulip.Zulip
+  - key: p
+    desc: Screenshot
+    cmd: niri msg action screenshot
+  - key: Return
+    desc: Terminal
+    cmd: kitty
+  - key: space
+    desc: Apps
+    cmd: fuzzel
