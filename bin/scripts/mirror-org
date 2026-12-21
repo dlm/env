@@ -1,0 +1,154 @@
+#!/usr/bin/env bash
+# Archive every repo in a GitHub org: a bare git mirror, the wiki (if any),
+# and metadata (repo info, issues, PRs, comments, reviews, releases + assets).
+#
+# Usage: mirror-org [--git-only] [--skip-reviews] <org> <dest>
+#
+# --git-only skips the API metadata and release assets, keeping just the
+# repo and wiki mirrors. Much faster on repos with many PRs.
+# --skip-reviews keeps the metadata but skips PR reviews, which take one API
+# call per PR.
+#
+# Safe to re-run: existing mirrors are updated in place and metadata is
+# re-fetched. Failures are logged and the run continues; see <dest>/failures.txt.
+# Progress is written to the terminal and to <dest>/mirror.log.
+#
+# Layout:
+#   <dest>/repos.json                    org repo listing
+#   <dest>/<repo>/repo.git               git clone --mirror
+#   <dest>/<repo>/wiki.git               wiki mirror, when the wiki has content
+#   <dest>/<repo>/metadata/*.json        API dumps
+#   <dest>/<repo>/release-assets/<tag>/  uploaded release files
+
+set -uo pipefail
+
+usage() {
+  echo "usage: $(basename "$0") [--git-only] [--skip-reviews] <org> <dest>" >&2
+  exit 2
+}
+
+git_only=0
+skip_reviews=0
+while [[ ${1:-} == --* ]]; do
+  case $1 in
+    --git-only) git_only=1 ;;
+    --skip-reviews) skip_reviews=1 ;;
+    *) usage ;;
+  esac
+  shift
+done
+
+[[ $# -eq 2 ]] || usage
+
+org=$1
+dest=$2
+mkdir -p "$dest"
+dest=$(cd "$dest" && pwd)
+failures="$dest/failures.txt"
+: >"$failures"
+
+# Everything also goes to a log, so a run in the background can be followed with tail -f.
+exec > >(tee "$dest/mirror.log") 2>&1
+echo "Started $(date -Iseconds)"
+
+fail() {
+  echo "  FAILED: $*" >&2
+  echo "$*" >>"$failures"
+}
+
+# Fetch every page of a list endpoint as a single JSON array.
+api_list() {
+  gh api --paginate --slurp "$1" | jq 'add // []'
+}
+
+mirror() {
+  local url=$1 dir=$2
+  if [[ -d $dir ]]; then
+    git -C "$dir" remote update --prune >/dev/null 2>&1
+  else
+    git clone --quiet --mirror "$url" "$dir" 2>/dev/null
+  fi
+}
+
+echo "Listing repos in $org..."
+gh repo list "$org" --limit 10000 \
+  --json name,description,visibility,isArchived,isFork,hasWikiEnabled,defaultBranchRef,diskUsage,createdAt,pushedAt,url,sshUrl \
+  >"$dest/repos.json" || { echo "could not list repos for $org" >&2; exit 1; }
+
+mapfile -t repos < <(jq -r '.[].name' "$dest/repos.json")
+total=${#repos[@]}
+echo "Found $total repos."
+
+i=0
+for name in "${repos[@]}"; do
+  i=$((i + 1))
+  full="$org/$name"
+  out="$dest/$name"
+  meta="$out/metadata"
+  echo "[$i/$total] $full"
+  mkdir -p "$out"
+
+  mirror "git@github.com:$full.git" "$out/repo.git" || fail "$full: git mirror"
+
+  if git -C "$out/repo.git" grep -q 'filter=lfs' HEAD -- .gitattributes 2>/dev/null; then
+    fail "$full: uses Git LFS; LFS objects are not in the mirror"
+  fi
+
+  # A wiki can be enabled but empty, in which case there's nothing to clone.
+  if [[ $(jq -r --arg n "$name" '.[] | select(.name == $n) | .hasWikiEnabled' "$dest/repos.json") == true ]]; then
+    mirror "git@github.com:$full.wiki.git" "$out/wiki.git" || echo "  (wiki enabled but empty)"
+  fi
+
+  ((git_only)) && continue
+  mkdir -p "$meta"
+
+  gh api "repos/$full" >"$meta/repo.json" || fail "$full: repo info"
+  gh api "repos/$full/topics" >"$meta/topics.json" || fail "$full: topics"
+
+  for kind in labels milestones releases; do
+    api_list "repos/$full/$kind?state=all&per_page=100" >"$meta/$kind.json" || fail "$full: $kind"
+  done
+
+  # The issues endpoint includes PRs; pulls adds PR-specific fields (branches, merge state).
+  api_list "repos/$full/issues?state=all&per_page=100" >"$meta/issues.json" || fail "$full: issues"
+  api_list "repos/$full/issues/comments?per_page=100" >"$meta/issue-comments.json" || fail "$full: issue comments"
+  api_list "repos/$full/pulls?state=all&per_page=100" >"$meta/pulls.json" || fail "$full: pulls"
+  api_list "repos/$full/pulls/comments?per_page=100" >"$meta/pull-review-comments.json" || fail "$full: PR review comments"
+
+  # Reviews (approve / request changes, with their summary text) are only available per PR.
+  # Progress goes to stderr, since stdout here is the JSON being built.
+  if ((!skip_reviews)); then
+    prs=$(jq -r '.[].number' "$meta/pulls.json" 2>/dev/null)
+    pr_total=$(wc -w <<<"$prs")
+    pr_done=0
+    {
+      echo '{'
+      first=1
+      for n in $prs; do
+        pr_done=$((pr_done + 1))
+        if ((pr_done % 10 == 0 || pr_done == pr_total)); then
+          echo "  reviews: $pr_done/$pr_total PRs" >&2
+        fi
+        [[ $first == 1 ]] || echo ','
+        first=0
+        printf '"%s": ' "$n"
+        api_list "repos/$full/pulls/$n/reviews?per_page=100" || { echo '[]'; fail "$full: reviews for PR #$n"; }
+      done
+      echo '}'
+    } | jq . >"$meta/pull-reviews.json" || fail "$full: PR reviews"
+  fi
+
+  for tag in $(jq -r '.[] | select(.assets | length > 0) | .tag_name' "$meta/releases.json" 2>/dev/null); do
+    mkdir -p "$out/release-assets/$tag"
+    gh release download "$tag" --repo "$full" --dir "$out/release-assets/$tag" --clobber \
+      || fail "$full: assets for release $tag"
+  done
+done
+
+echo
+echo "Done $(date -Iseconds): $total repos in $dest"
+if [[ -s $failures ]]; then
+  echo "$(wc -l <"$failures") problem(s), listed in $failures:"
+  cat "$failures"
+  exit 1
+fi
