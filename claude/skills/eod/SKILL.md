@@ -17,10 +17,15 @@ Run steps 1 and 3 at once, then step 2, which needs the window from step 1.
    day's UTC window, git commits, the user's messages from Claude Code
    sessions (in local time), the sessions that were never closed with
    `/dlm:end-session`, and Linear edits and comments made from sessions.
-2. Linear `list_issues` with `updatedAt` set to the start of the UTC window,
-   `limit: 250` and `fields` `title`, `status`, `project`, `createdAt`,
-   `startedAt`, `completedAt` and `canceledAt`. Follow `cursor` while
-   `hasNextPage` is true. Linear can only filter on "updated after", so keep
+2. Linear `ListIssues` (load it with ToolSearch first if it is deferred)
+   with `view` `{"type": "All"}`, `orderBy: "updatedAt"`, `limit: 50` and
+   `filter` `{"updatedAt": {"$after": "<the day before YYYY-MM-DD>"}}`.
+   The filter takes only calendar dates, not timestamps; the day before
+   covers the start of the UTC window. Pass `select` with `identifier`,
+   `title`, `state`, `project`, `createdAt`, `startedAt`, `completedAt` and
+   `canceledAt` set to `true`. While a page returns 50 issues and
+   `totalCount` is higher, fetch the next page by raising `skip` by 50.
+   Linear can only filter on "updated after", so keep
    only the issues whose `createdAt`, `startedAt`, `completedAt` or
    `canceledAt` falls inside the window; the rest changed on a later day.
    Treat this as the source of truth for card status. The last section of
