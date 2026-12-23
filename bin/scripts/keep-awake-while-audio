@@ -1,0 +1,30 @@
+#!/bin/bash
+# Keep the display (and system) awake while any app is playing audio.
+#
+# When audio is playing, coreaudiod holds a power assertion named
+# "com.apple.audio.<device>.context.preventuseridlesleep". While that
+# assertion exists we hold `caffeinate -di` in 30s chunks; when it goes
+# away we stop, and normal display-sleep settings take over again.
+#
+# Run by ~/Library/LaunchAgents/local.keep-awake-while-audio.plist
+# Uninstall:
+#   launchctl bootout gui/$(id -u)/local.keep-awake-while-audio
+#   rm ~/Library/LaunchAgents/local.keep-awake-while-audio.plist
+
+INTERVAL=30
+playing=0
+
+audio_playing() {
+  /usr/bin/pmset -g assertions | /usr/bin/grep -q 'coreaudiod.*context\.preventuseridlesleep'
+}
+
+while true; do
+  if audio_playing; then
+    if [ "$playing" = 0 ]; then echo "$(date '+%F %T') audio playing: keeping display awake"; playing=1; fi
+    # Blocks for INTERVAL seconds while holding the assertion, then re-checks.
+    /usr/bin/caffeinate -di -t "$INTERVAL"
+  else
+    if [ "$playing" = 1 ]; then echo "$(date '+%F %T') audio stopped: releasing"; playing=0; fi
+    /bin/sleep "$INTERVAL"
+  fi
+done
