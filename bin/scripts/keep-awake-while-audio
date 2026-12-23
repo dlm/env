@@ -7,6 +7,34 @@
 # away we stop, and normal display-sleep settings take over again.
 #
 # Run by ~/Library/LaunchAgents/local.keep-awake-while-audio.plist
+# (not in this repo: it's machine-specific). Log: /tmp/keep-awake-while-audio.log
+#
+# Install: save this as the plist above, then
+#   launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/local.keep-awake-while-audio.plist
+#
+#   <?xml version="1.0" encoding="UTF-8"?>
+#   <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+#   <plist version="1.0">
+#   <dict>
+#     <key>Label</key>
+#     <string>local.keep-awake-while-audio</string>
+#     <key>ProgramArguments</key>
+#     <array>
+#       <string>/Users/dave/bin/scripts/keep-awake-while-audio</string>
+#     </array>
+#     <key>RunAtLoad</key>
+#     <true/>
+#     <key>KeepAlive</key>
+#     <true/>
+#     <key>ProcessType</key>
+#     <string>Background</string>
+#     <key>StandardOutPath</key>
+#     <string>/tmp/keep-awake-while-audio.log</string>
+#     <key>StandardErrorPath</key>
+#     <string>/tmp/keep-awake-while-audio.log</string>
+#   </dict>
+#   </plist>
+#
 # Uninstall:
 #   launchctl bootout gui/$(id -u)/local.keep-awake-while-audio
 #   rm ~/Library/LaunchAgents/local.keep-awake-while-audio.plist
