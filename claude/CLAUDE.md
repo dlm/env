@@ -11,6 +11,12 @@ report back. Don't run it yourself, not even small, safe-looking steps like
 updating a lockfile. Keep that framing for the rest of the task. If you're unsure
 whether a step still falls under it, ask.
 
+## One task at a time
+
+When we're clearing a list of cards, take them one at a time. Show me the
+evidence that a card is done and ask before closing it, even when its
+done-when looks met.
+
 ## Writing in my voice
 
 When you draft something that goes out under my name (blog posts,
