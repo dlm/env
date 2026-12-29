@@ -9,12 +9,12 @@ edits take effect without a rebuild.
 From the nixos repo (`~/repos/dlm/nixos`):
 
 - `modules/home/neovim.nix`: neovim itself plus
-  - `tree-sitter` CLI: treesitter parsers are built the first time a
-    filetype is opened. Without it (or a C compiler, `gcc` below),
-    highlighting silently stays regex-only.
+  - `tree-sitter` CLI and `gcc`: treesitter parsers are built the first
+    time a filetype is opened. Without both, highlighting silently stays
+    regex-only.
   - `ripgrep` (telescope live grep), `git` (fugitive, gitsigns).
-- `hosts/common/configuration.nix`: `gcc`, `nixd` and `nixfmt` (formatter
-  used by conform).
+  - `nixd` and `nixfmt` (formatter used by conform). These are global
+    rather than per-project because every repo has a `flake.nix`.
 
 `lua-language-server` and `stylua` come from this repo's devShell
 (`../flake.nix`), so they're only available when nvim is started from inside
