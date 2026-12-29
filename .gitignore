@@ -1,7 +1,6 @@
 tmux/plugins/*
 *__pycache__
 
-ghostty/config.local
 kitty/local.conf
 nvim/spell/*.spl
 nvim/spell/*.sug

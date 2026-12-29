@@ -35,9 +35,6 @@ bindsym $mod+Ctrl+Return exec $launch terminal --title "$auto_float_terminal_tit
 bindsym $mod+space exec $launch app-launcher
 bindsym Print --release exec $launch screenshot
 
-# setup ghostty scrollback floatting window
-bindsym $mod+Shift+y exec ~/bin/scripts/ghostty-scrollback-float '$auto_float_terminal_title'
-
 # kill focused window
 bindsym $mod+Shift+C kill
 
