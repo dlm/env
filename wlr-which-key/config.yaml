@@ -15,19 +15,19 @@ anchor: center
 menu:
   - key: a
     desc: ChatGPT
-    cmd: google-chrome-stable --app=https://chatgpt.com/
+    cmd: launch webapp https://chatgpt.com/
   - key: b
     desc: Browser
-    cmd: flatpak run app.zen_browser.zen
+    cmd: launch browser
   - key: c
     desc: Claude
-    cmd: kitty ask claude
+    cmd: launch terminal ask claude
   - key: d
     desc: Files (yazi)
-    cmd: kitty --title auto-float-terminal yazi
+    cmd: launch terminal --title auto-float-terminal yazi
   - key: j
     desc: Journal
-    cmd: kitty --title auto-float-terminal journal edit
+    cmd: launch terminal --title auto-float-terminal journal edit
   - key: m
     desc: Messaging
     submenu:
@@ -37,21 +37,15 @@ menu:
       - key: s
         desc: Slack
         cmd: slack
-      - key: l
-        desc: Signal
-        cmd: flatpak run org.signal.Signal
-      - key: t
-        desc: Telegram
-        cmd: flatpak run org.telegram.desktop
       - key: z
         desc: Zulip
-        cmd: flatpak run org.zulip.Zulip
+        cmd: zulip
   - key: p
     desc: Screenshot
     cmd: niri msg action screenshot
   - key: Return
     desc: Terminal
-    cmd: kitty
+    cmd: launch terminal
   - key: space
     desc: Apps
     cmd: fuzzel
